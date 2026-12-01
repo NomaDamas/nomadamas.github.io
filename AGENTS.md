@@ -310,13 +310,15 @@ scripts/analytics-report.sh ga 7 <캠페인>     # utm_campaign 하나만
 scripts/analytics-report.sh clarity 1         # Clarity 최근 1일
 ```
 
-- **GA4 조회는 2026-10-13부터 끊겨 있다.** 아래 서비스 계정이 이전 조직 계정의 GCP 프로젝트에 있어
-  토큰을 받을 수 없고, 새 블로그 속성(`558608779`, 스크립트의 `GA_PROPERTY_ID` 기본값)에도 들어가 있지 않다.
-  읽기용 서비스 계정을 새 속성에 뷰어로 넣고 `GA_SERVICE_ACCOUNT` 기본값을 바꿔야 다시 동작한다.
-- **GA4는 키 파일 없이 서비스 계정을 가장해 읽는다.** 이전 구성은 GCP 프로젝트 `nomadamas-analytics`의
-  서비스 계정 `ga-reader`가 이전 GA4 속성(`555475692`)에 뷰어로 들어가 있고, 토큰을 받을 권한
-  (`roles/iam.serviceAccountTokenCreator`)은 조직 공용 Google 계정에만 있는 형태였다. 스크립트는 `gcloud auth list`에서
-  이 권한이 있는 계정을 찾아 쓰고, 없으면 그 계정으로 `gcloud auth login`부터 한다.
+- **GA4는 키 파일 없이 서비스 계정을 가장해 읽는다.** GCP 프로젝트 `nomadamas-analytics-2612`(조직 계정
+  `nmdms.mkt@gmail.com` 소유)의 서비스 계정 `ga-reader`가 블로그 속성(`558608779`, 스크립트의 `GA_PROPERTY_ID` 기본값)과
+  링크 페이지 속성(`558662845`)에 뷰어로 들어가 있다. 토큰을 받을 권한(`roles/iam.serviceAccountTokenCreator`)은
+  `nmdms.mkt@gmail.com`과 `senugw0u@gmail.com`에 있다. 스크립트는 `gcloud auth list`에서 이 권한이 있는 계정을 찾아 쓰고,
+  없으면 그 계정으로 `gcloud auth login`부터 한다. 링크 페이지는 `GA_PROPERTY_ID=558662845`를 붙여 부른다.
+- **gcloud 사용자 토큰으로는 GA4를 읽을 수 없다.** `gcloud auth login` 토큰에는 `cloud-platform` 범위만 있어
+  GA Data API가 `ACCESS_TOKEN_SCOPE_INSUFFICIENT`(403)로 거절한다. GA 관리자 계정이어도 같다. 그래서 서비스 계정을 거친다.
+- 2026-10-13에 이전 조직 계정이 정지되며 이전 서비스 계정(`nomadamas-analytics` 프로젝트)을 쓸 수 없게 되어,
+  2026-12-01에 지금 구성으로 다시 만들었다. 같은 일을 막으려고 토큰 권한을 두 계정에 둔다.
 - **Clarity는 `CLARITY_API_TOKEN`으로 읽는다.** 환경변수가 없으면 `agents-env` 전역 스토어에서 꺼낸다.
   토큰은 Clarity 프로젝트 설정의 Data Export에서 발급한다. 프로젝트를 새로 만들면 토큰도 그 프로젝트에서 다시 발급한다.
   2026-10-13 계정 이전 뒤에도 프로젝트가 그대로라 기존 토큰으로 조회되는 것을 확인했다.
